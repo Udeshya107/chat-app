@@ -33,8 +33,8 @@ export default function Signup() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
       <form onSubmit={handleSubmit} 
-        className="bg-white p-8 rounded-xl shadow w-full max-w-sm space-y-4">
-          <h1 className="text-2xl font-bold">Crete account</h1>
+        className="bg-white  p-8 rounded-xl shadow w-full max-w-sm space-y-4">
+          <h1 className="text-2xl font-bold text-black">Create account</h1>
 
           <input 
             className="w-full border rounded px-3 py-2"

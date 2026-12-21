@@ -1,7 +1,13 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import {AuthProvider} from './context/AuthContext'
 import { useEffect } from 'react'
 import { supabase } from './lib/supabase'
+import Login from './pages/Login'
+import Signup from './pages/Signup'
+import ProtetedRoute from './components/ProtectedRoute'
+import Chat from './pages/Chat'
 
-function App() {
+export default function App() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data, error }) => {
       console.log('Supabase connected:', { data, error })
@@ -9,10 +15,23 @@ function App() {
   }, [])
 
   return (
-    <h1 className="text-3xl font-bold text-blue-600">
-      Chat app
-    </h1>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route
+            path="/"
+            element={
+              <ProtetedRoute>
+                <Chat />
+              </ProtetedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 
-export default App
