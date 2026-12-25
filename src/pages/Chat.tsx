@@ -1,38 +1,48 @@
-import {useAuth} from '../context/AuthContext' 
-import {useState, useEffect} from 'react'
-import type {Profile} from '../types'
-import {supabase} from '../lib/supabase'
+import { useState, } from 'react'
+import type { Profile } from '../types'
+import { supabase } from '../lib/supabase'
+import Sidebar from '../components/Sidebar'
+import ChatWindow from '../components/ChatWindow'
 
 export default function Chat() {
 
-  const {user, signOut} = useAuth()
-  const [profile, setProfile] = useState<Profile | null>(null)
+  const [selectedUser, setSelectedUser] = useState<Profile | null>(null)
+  const [conversationId, setConversationId] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!user) return
-      supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .single()
-      .then(({data, error}) => {
-        if (error) console.error(error)
-        else setProfile(data)
-      })
-  },[user])
+  const handleSelect = async (profile: Profile) => {
+    setSelectedUser(profile)
+    setConversationId(null)
+
+    const { data, error } = await supabase.rpc('get_or_create_dm', {
+      other_user: profile.id,
+    })
+
+    if (error) {
+      console.error(error)
+      return
+    }
+    setConversationId(data)
+  }
 
   return (
-    <div className="p-8 space-y-4">
-      <h1 className="text-2xl fpnt-bold">
-        Welcome, {profile?.username ?? '....'}
-      </h1>
-      <p className="bg-gray-200">{user?.email}</p>
-      <button 
-        onClick={signOut}
-        className="bg-gray-800 text-white rounded px-4 py-2"
-      >
-        Log out
-      </button>
+    <div className="flex h-screen">
+      <aside className="w-80 border-r bg-white">
+        <Sidebar selectedId={selectedUser?.id ?? null} onSelect={handleSelect} />
+      </aside>
+
+      <main className="flex-1 bg-white">
+        {selectedUser && conversationId ? (
+          <ChatWindow
+            key={conversationId}
+            conversationId={conversationId}
+            otherUser={selectedUser}
+          />
+        ) : (
+          <div className="h-full flex items-center justify-center text-gray-500">
+            Select a user to start chatting
+          </div>
+        )}
+      </main>
     </div>
   )
 }

@@ -24,7 +24,7 @@ export default function ChatWindow({conversationId, otherUser} : Props) {
     const {error} = await supabase
       .from('messages')
       .insert({conversation_id: conversationId, content})
-    if (error) console.log(error)
+    if (error) console.error(error)
   }
 
   return (
