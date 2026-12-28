@@ -129,3 +129,51 @@ $$;
 
 -- live updates for new messages
 alter publication supabase_realtime add table public.messages;
+
+-- Add unread tracking and chat list function
+
+create function public.get_my_chats()
+returns table (
+  converstaion_id uuid,
+  other_user_id uuid,
+  username text,
+  avatar_url text,
+  last_message text,
+  last_message_at text,
+  last_sender_id uuid,
+  unread_count bigint
+)
+language sql
+stable
+security definer set search_path = public
+as $$ 
+ select
+  me.conversation_id,
+  p.id,
+  p.username,
+  p.avatar_url,
+  lm.content,
+  lm.created_at,
+  lm.sender_id,
+  (select count(*) from messages m
+    where m.conversation_id = me.conversation_id
+    and m.sender_id <> auth.uid()
+    and m.created_at > me.last_read_at)
+from participants me
+join participants other 
+  on other.conversation_id = me.conversation_id
+and other.user_id <> me.user_id
+join profiles p on p.id = other.user_id
+left join lateral (
+  select m.content, m.created_at, m.sender_id
+  from messages m
+  where m.conversation_id = me.conversation_id
+  order by m.created_at desc
+  limit 1
+) lm on true
+where me.user_id = auth.uid()
+order by coalesce(
+  lm.created_at,
+  (select c.created_at from conversations c where c.id = me.conversation_id)
+) desc;
+$$;
