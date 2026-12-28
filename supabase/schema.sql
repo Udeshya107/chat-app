@@ -37,4 +37,95 @@ $$;
 
 create trigger on_auth_user_created
   after insert on auth.users
-  for each row execute function public.handle_new_user()
+  for each row execute function public.handle_new_user();
+
+-- Chat tables, Security, DM function, realtime
+
+create table public.conversations (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz default now()
+);
+
+create table public.participants (
+  conversation_id uuid references public.conversations(id) on delete cascade,
+  user_id uuid references public.profiles(id) on delete cascade,
+  primary key (conversation_id, user_id)
+);
+
+create table public.messages (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references public.conversations(id) on delete cascade,
+  sender_id uuid not null references public.profiles(id) default auth.uid(),
+  content text not null check (char_length(content) > 0),
+  created_at timestamptz default now()
+);
+
+create index on public.messages (conversation_id, created_at);
+
+alter table public.conversations enable row level security;
+alter table public.participants enable row level security;
+alter table public.messages enable row level security;
+
+-- helper: is the logged-in user part of this conversation?
+create function public.is_participant(conv_id uuid)
+returns boolean
+language sql
+security definer set search_path = public
+stable
+as $$
+  select exists (
+    select 1 from public.participants
+    where conversation_id = conv_id and user_id = auth.uid()
+  );
+$$;
+
+create policy "Members can view their conversations"
+  on public.conversations for select to authenticated
+  using (public.is_participant(id));
+
+create policy "Members can view participants of their conversations"
+  on public.participants for select to authenticated
+  using (user_id = auth.uid() or public.is_participant(conversation_id));
+
+create policy "Members can read messages"
+  on public.messages for select to authenticated
+  using (public.is_participant(conversation_id));
+
+create policy "Members can send messages as themselves"
+  on public.messages for insert to authenticated
+  with check (sender_id = auth.uid() and public.is_participant(conversation_id));
+
+-- find or create a one-to-one chat
+create function public.get_or_create_dm(other_user uuid)
+returns uuid
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  conv_id uuid;
+begin
+  if other_user = auth.uid() then
+    raise exception 'Cannot start a chat with yourself';
+  end if;
+
+  select p1.conversation_id into conv_id
+  from participants p1
+  join participants p2 on p1.conversation_id = p2.conversation_id
+  where p1.user_id = auth.uid()
+    and p2.user_id = other_user
+    and (select count(*) from participants p
+         where p.conversation_id = p1.conversation_id) = 2
+  limit 1;
+
+  if conv_id is null then
+    insert into conversations default values returning id into conv_id;
+    insert into participants (conversation_id, user_id)
+    values (conv_id, auth.uid()), (conv_id, other_user);
+  end if;
+
+  return conv_id;
+end;
+$$;
+
+-- live updates for new messages
+alter publication supabase_realtime add table public.messages;
