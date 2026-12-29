@@ -1,4 +1,4 @@
-export function formatTime(iso: string): string {
+export function formatChatTime(iso: string): string {
   const date = new Date(iso)
   const now = new Date()
 

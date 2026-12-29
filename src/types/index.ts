@@ -18,7 +18,7 @@ export interface ChatPreview {
   other_user_id: string
   username: string
   avatar_url: string | null
-  last_messsage: string | null
+  last_message: string | null
   last_message_at: string | null
   last_sender_id: string | null
   unread_count: number

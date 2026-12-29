@@ -1,55 +1,123 @@
-import type {Profile} from '../types'
-import {useState, useEffect} from 'react'
-import {useAuth} from '../context/AuthContext'
-import {supabase} from '../lib/supabase'
+import type { ChatPreview, Profile } from '../types'
+import { useState, useEffect } from 'react'
+import { useAuth } from '../context/AuthContext'
+import { supabase } from '../lib/supabase'
+import {formatChatTime} from '../lib/formatTime'
 
 interface Props {
-  selectedId: string | null
-  onSelect: (profile:Profile) => void
+  chats: ChatPreview[]
+  loading: boolean
+  selectedConversationId: string | null
+  onSelectChat: (chat: ChatPreview) => void
+  onNewChat: (profile: Profile) => void
 }
 
-export default function Sidebar({selectedId, onSelect}: Props) {
-  const {user, signOut} = useAuth()
+export default function Sidebar({
+  chats,
+  loading,
+  selectedConversationId,
+  onSelectChat,
+  onNewChat
+}: Props) {
+
+  const { user, signOut } = useAuth()
+  const [showNew, setShowNew] = useState(false)
   const [users, setUsers] = useState<Profile[]>([])
 
-  useEffect (() => {
-    if (!user) return
+  useEffect(() => {
+    if (!showNew || !user) return
     supabase
       .from('profiles')
       .select('*')
       .neq('id', user.id)
       .order('username')
-      .then(({data, error}) => {
-        if (error) console.log(error)
+      .then(({ data, error }) => {
+        if (error) console.error(error)
         else setUsers(data ?? [])
       })
-  }, [user])
+  }, [showNew, user])
 
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 bg-gray-100 border-b flex items-center justify-between">
-        <span className="font-semibold">Chats</span>
-        <button onClick={signOut} className="text-sm text-gray-600 underline">
-          Log out
-        </button>
-      </div>
-      <div className="flex-1 overflow-y-auto">
-        {users.map((u) => (
-          <button
-            key={u.id}
-            onClick={() => onSelect(u)}
-            className={`w-full text-left px-4 py-3 border-b hover:bg-gray-50
-              ${selectedId === u.id ? 'bg-gray-100' : ''  
-              }`}
-          >
-            {u.username}
+        <span className="font-semibold">
+          {showNew ? 'New chat' : 'chats'}
+        </span>
+        <div className="flex gap-3 text-sm">
+          <button onClick={() => setShowNew(!showNew)} className="text-green-700 underline">
+            {showNew ? 'Back' : 'New chat'}
           </button>
-        ))}
-        {users.length === 0 && (
-          <p className="p-4 text-sm text-gray-500">No other users yet.</p>
+          <button onClick={signOut} className="text-gray-600 underline">
+            Log out
+          </button>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto">
+        {showNew ? (
+          <>
+            {users.map((u) => (
+              <button
+                key={u.id}
+                onClick={() => {
+                  onNewChat(u)
+                  setShowNew(false)
+                }}
+                className="w-full text-left px-4 py-3 border-b hover:bg-gray-50"
+              >
+                {u.username}
+              </button>
+            ))}
+            {users.length === 0 && (
+              <p className="p-4 text-sm text-gray-500">No other users yet.</p>
+            )}
+          </>
+        ) : loading ? (
+          <p className="p-4 text-sm text-gry-500">
+            Loading chats...
+          </p>
+        ) : chats.length === 0 ? (
+          <p className="p-4 text-sm text-gray-500">
+            No chats yet. Click "New chat" to start one.
+          </p>
+        ) : (
+          chats.map((chat) => {
+            const unread =chat.unread_count > 0
+            const prefix = chat.last_sender_id === user?.id ? 'You:' : ''
+            return(
+              <button
+                key={chat.conversation_id}
+                onClick={() => onSelectChat(chat)}
+                className={`w-full text-left px-4 py-3 border-b hover:bg-gray-50 ${
+                  selectedConversationId === chat.conversation_id ? 'bg-gray-100' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`truncate ${unread ? 'font-bold' : 'font-medium'}`}>
+                    {chat.username}
+                  </span>
+                  {chat.last_message_at && (
+                    <span className={`text-xs shrink-0 ${unread ? 'text-green-600' : 'text-gray-500'}`}>
+                      {formatChatTime(chat.last_message_at)}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center justify-between gap-2 mt-1">
+                  <span className={`text-sm truncate ${unread ? 'text-gray-900' : 'text-gray-500'}`}>
+                    {chat.last_message ? prefix + chat.last_message : 'No messages yet'}
+                  </span>
+                  {unread && (
+                    <span className="bg-green-600 text-white text-xs ronded-full min-w-5 h-5 px-1.5 flex items-center justify-center shrink-0">
+                      {chat.unread_count}
+                    </span>
+                  )}
+                </div>
+              </button>
+            )
+          })
         )}
       </div>
     </div>
   )
-}
 
+}
