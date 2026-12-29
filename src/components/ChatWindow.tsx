@@ -1,6 +1,5 @@
 import {useAuth} from '../context/AuthContext'
 import {useMessages} from '../hooks/useMessages'
-import type {Profile} from '../types'
 import {useRef, useEffect} from 'react'
 import {supabase} from '../lib/supabase'
 import MessageBubble from './MessageBubble'
@@ -8,17 +7,25 @@ import MessageInput from './MessageInput'
 
 interface Props {
   conversationId: string
-  otherUser: Profile
+  title: string
+  onRead: () => void
 }
 
-export default function ChatWindow({conversationId, otherUser} : Props) {
+export default function ChatWindow({conversationId, title, onRead} : Props) {
   const {user} = useAuth()
   const{messages} = useMessages(conversationId)
-
   const bottomRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({behavior: 'smooth'})
   },[messages])
+
+  useEffect(() => {
+    if (messages.length === 0) return
+    supabase
+      .rpc('mark_conversation_read', {conv_id: conversationId})
+      .then(() => onRead())
+  }, [messages.length, conversationId, onRead])
 
   const sendMessage = async (content: string) => {
     const {error} = await supabase
@@ -30,7 +37,7 @@ export default function ChatWindow({conversationId, otherUser} : Props) {
   return (
     <div className="flex-col h-full">
       <div className="p-4 bg-gray-100 border-b fonr-semibold">
-        {otherUser.username}
+        {title}
       </div>
       <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-green-50">
         {messages.map((m)=> (
