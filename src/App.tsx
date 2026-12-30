@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import {AuthProvider} from './context/AuthContext'
+import { AuthProvider } from './context/AuthContext'
 import { useEffect } from 'react'
 import { supabase } from './lib/supabase'
 import Login from './pages/Login'
@@ -21,13 +21,14 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route
-            path="/"
+            path="/chat/:conversationId?"
             element={
               <ProtetedRoute>
                 <Chat />
               </ProtetedRoute>
             }
           />
+          <Route path="/" element={<Navigate to="/chat" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

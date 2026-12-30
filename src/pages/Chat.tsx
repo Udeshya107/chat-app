@@ -1,21 +1,20 @@
-import { useState, } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import type { ChatPreview, Profile} from '../types'
 import { supabase } from '../lib/supabase'
 import Sidebar from '../components/Sidebar'
 import ChatWindow from '../components/ChatWindow'
 import {useChats} from '../hooks/useChats'
 
-interface Selected{
-  conversationId: string
-  title: string
-}
 
 export default function Chat() {
+  const {conversationId} = useParams()
+  const navigate = useNavigate()
   const {chats, loading, refresh} = useChats()
-  const [selected, setSelected ] = useState<Selected | null>(null)
+
+  const selectedChat = chats.find((c) => c.conversation_id === conversationId)
 
   const handleSelectChat = (chat: ChatPreview) => {
-    setSelected({conversationId: chat.conversation_id, title: chat.username })
+    navigate(`/chat/${chat.conversation_id}`)
   }
 
   const handleNewChat = async (profile: Profile) => {
@@ -27,8 +26,8 @@ export default function Chat() {
       console.error(error)
       return
     }
-    setSelected({conversationId: data, title: profile.username})
-    refresh()
+    await refresh()
+    navigate(`/chat/${data}`)
   }
 
   return (
@@ -37,20 +36,20 @@ export default function Chat() {
         <Sidebar 
           chats= {chats}
           loading={loading}
-          selectedConversationId={selected?.conversationId ?? null}
+          selectedConversationId={conversationId ?? null}
           onSelectChat={handleSelectChat}
           onNewChat={handleNewChat}
         />
       </aside>
 
       <main className="flex-1 bg-white">
-        {selected ? (
+        {selectedChat ? (
           <ChatWindow 
-            key={selected.conversationId}
-            conversationId={selected.conversationId}
-            title={selected.title}
+            key={selectedChat.conversation_id}
+            conversationId={selectedChat.conversation_id}
+            title={selectedChat.username}
             onRead={refresh}
-            onClose={() => setSelected(null)}
+            onClose={() => navigate(`/chat`)}
           />
         ) : (
           <div className="h-full flex items-center justify-center text-gray-500">
