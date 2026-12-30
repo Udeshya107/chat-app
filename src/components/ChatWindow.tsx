@@ -9,9 +9,10 @@ interface Props {
   conversationId: string
   title: string
   onRead: () => void
+  onClose: () => void
 }
 
-export default function ChatWindow({conversationId, title, onRead} : Props) {
+export default function ChatWindow({conversationId, title, onRead, onClose} : Props) {
   const {user} = useAuth()
   const{messages} = useMessages(conversationId)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -36,8 +37,11 @@ export default function ChatWindow({conversationId, title, onRead} : Props) {
 
   return (
     <div className="flex-col h-full">
-      <div className="p-4 bg-gray-100 border-b fonr-semibold">
-        {title}
+      <div className="p-4 bg-gray-100 border-b font-semibold flex items-center justify-between">
+        <span>{title}</span>
+        <button onClick={onClose} className="text-sm text-gray-600 underline font-normal">
+          Close
+        </button>
       </div>
       <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-green-50">
         {messages.map((m)=> (

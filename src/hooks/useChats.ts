@@ -28,8 +28,8 @@ export function useChats() {
       .channel('chat-list')
       .on(
         'postgres_changes',
-        {event: 'INSERT', schema: 'public', table: 'messages'},
-        () => refresh
+        { event: 'INSERT', schema: 'public', table:'messages'},
+        () => refresh()       
       )
       .subscribe()
 

@@ -50,6 +50,7 @@ export default function Chat() {
             conversationId={selected.conversationId}
             title={selected.title}
             onRead={refresh}
+            onClose={() => setSelected(null)}
           />
         ) : (
           <div className="h-full flex items-center justify-center text-gray-500">

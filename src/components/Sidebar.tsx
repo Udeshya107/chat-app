@@ -41,7 +41,7 @@ export default function Sidebar({
     <div className="flex flex-col h-full">
       <div className="p-4 bg-gray-100 border-b flex items-center justify-between">
         <span className="font-semibold">
-          {showNew ? 'New chat' : 'chats'}
+          {showNew ? 'New chat' : 'Chats'}
         </span>
         <div className="flex gap-3 text-sm">
           <button onClick={() => setShowNew(!showNew)} className="text-green-700 underline">
@@ -73,7 +73,7 @@ export default function Sidebar({
             )}
           </>
         ) : loading ? (
-          <p className="p-4 text-sm text-gry-500">
+          <p className="p-4 text-sm text-gray-500">
             Loading chats...
           </p>
         ) : chats.length === 0 ? (
@@ -83,7 +83,7 @@ export default function Sidebar({
         ) : (
           chats.map((chat) => {
             const unread =chat.unread_count > 0
-            const prefix = chat.last_sender_id === user?.id ? 'You:' : ''
+            const prefix = chat.last_sender_id === user?.id ? 'You: ' : ''
             return(
               <button
                 key={chat.conversation_id}
@@ -107,7 +107,7 @@ export default function Sidebar({
                     {chat.last_message ? prefix + chat.last_message : 'No messages yet'}
                   </span>
                   {unread && (
-                    <span className="bg-green-600 text-white text-xs ronded-full min-w-5 h-5 px-1.5 flex items-center justify-center shrink-0">
+                    <span className="bg-green-600 text-white text-xs rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center shrink-0">
                       {chat.unread_count}
                     </span>
                   )}
