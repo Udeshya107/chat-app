@@ -31,8 +31,8 @@ export default function Chat() {
   }
 
   return (
-    <div className="flex h-screen">
-      <aside className="w-80 border-r bg-white">
+    <div className="flex h-dvh w-full overflow-hidden">
+      <aside className="w-80 shrink-0 h-full border-r bg-white overflow-hidden">
         <Sidebar 
           chats= {chats}
           loading={loading}
@@ -42,7 +42,7 @@ export default function Chat() {
         />
       </aside>
 
-      <main className="flex-1 bg-white">
+      <main className="flex-1 bg-white h-full min-w-0 overflow-hidden">
         {selectedChat ? (
           <ChatWindow 
             key={selectedChat.conversation_id}

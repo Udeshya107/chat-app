@@ -38,7 +38,7 @@ export default function Sidebar({
   }, [showNew, user])
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)]">
       <div className="p-4 bg-gray-100 border-b flex items-center justify-between">
         <span className="font-semibold">
           {showNew ? 'New chat' : 'Chats'}
@@ -53,7 +53,7 @@ export default function Sidebar({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="overflow-y-auto">
         {showNew ? (
           <>
             {users.map((u) => (

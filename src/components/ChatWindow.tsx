@@ -18,7 +18,7 @@ export default function ChatWindow({conversationId, title, onRead, onClose} : Pr
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({behavior: 'smooth'})
+    bottomRef.current?.scrollIntoView({behavior: 'smooth', block: 'nearest'})
   },[messages])
 
   useEffect(() => {
@@ -36,14 +36,14 @@ export default function ChatWindow({conversationId, title, onRead, onClose} : Pr
   }
 
   return (
-    <div className="flex-col h-full">
+    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto]">
       <div className="p-4 bg-gray-100 border-b font-semibold flex items-center justify-between">
         <span>{title}</span>
         <button onClick={onClose} className="text-sm text-gray-600 underline font-normal">
           Close
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-green-50">
+      <div className="overflow-y-auto p-4 space-y-2 bg-green-50">
         {messages.map((m)=> (
           <MessageBubble key={m.id} message={m} isOwn={m.sender_id === user?.id} /> 
         ))}
