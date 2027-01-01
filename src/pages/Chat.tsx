@@ -41,6 +41,7 @@ export default function Chat() {
           selectedConversationId={conversationId ?? null}
           onSelectChat={handleSelectChat}
           onNewChat={handleNewChat}
+          onlineIds={onlineIds}
         />
       </aside>
 

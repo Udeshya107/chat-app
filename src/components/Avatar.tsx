@@ -24,7 +24,7 @@ interface Props {
 }
 
 export default function Avatar({name, avatarUrl, isOnline, size = 'md'}: Props) {
-  const dimensions = size === 'sm' ? 'W-8 h-8 text-sm' : 'w-11 h-11 text-base'
+  const dimensions = size === 'sm' ? 'w-8 h-8 text-sm' : 'w-11 h-11 text-base'
 
   return (
     <div className="relative shrink-0">
@@ -32,15 +32,15 @@ export default function Avatar({name, avatarUrl, isOnline, size = 'md'}: Props) 
         <img 
           src={avatarUrl}
           alt={name}
-          className={`${dimensions} rounded-full object-cover`}
+          className={`${dimensions} shrink-0 rounded-full object-cover`}
         />
       ) : (
-        <div className={`${dimensions} ${colorFor(name)} rounded-full flex items-center justify-center text-white font-semibold uppercase`}>
+        <div className={`${dimensions} ${colorFor(name)} shrink-0 rounded-full flex items-center justify-center text-white font-semibold uppercase`}>
           {name.charAt(0)}
         </div>
       )}
       {isOnline && (
-        <span className="absolute bottom-0 right-0 w-3 h-3 bh-green-500 border-2 border-white rounded-full" />
+        <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full" />
       )}
     </div>
   )
