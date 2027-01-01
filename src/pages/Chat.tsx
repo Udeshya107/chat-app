@@ -4,12 +4,14 @@ import { supabase } from '../lib/supabase'
 import Sidebar from '../components/Sidebar'
 import ChatWindow from '../components/ChatWindow'
 import {useChats} from '../hooks/useChats'
+import {useOnlineUsers} from '../hooks/useOnlineUsers'
 
 
 export default function Chat() {
   const {conversationId} = useParams()
   const navigate = useNavigate()
   const {chats, loading, refresh} = useChats()
+  const onlineIds = useOnlineUsers() 
 
   const selectedChat = chats.find((c) => c.conversation_id === conversationId)
 
