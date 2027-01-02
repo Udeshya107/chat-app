@@ -64,7 +64,7 @@ export default function ChatWindow({
           </div>
         </div>  
         <button onClick={onClose} className="text-sm text-gray-600 underline font-normal">
-          Close
+          ← Back
         </button>
       </div>
       <div className="overflow-y-auto p-4 space-y-2 bg-green-50">
