@@ -51,6 +51,8 @@ export default function Chat() {
             key={selectedChat.conversation_id}
             conversationId={selectedChat.conversation_id}
             title={selectedChat.username}
+            avatarUrl={selectedChat.avatar_url}
+            isOnline={onlineIds.has(selectedChat.other_user_id)}
             onRead={refresh}
             onClose={() => navigate(`/chat`)}
           />
